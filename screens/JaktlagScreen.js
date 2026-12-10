@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import {
-  View, Text, FlatList, StyleSheet, Pressable,
-  ActivityIndicator, RefreshControl,
-} from 'react-native';
+import { View, Text, FlatList, StyleSheet, Pressable, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import MedlemKort from '../components/MedlemKort';
-import { farger, rom, tekst, radius } from '../theme/theme';
+import Laster from '../components/Laster';
+import FeilBoks from '../components/FeilBoks';
+import TomTilstand from '../components/TomTilstand';
+import { farger, rom, tekst, radius, hoyde } from '../theme/theme';
 
 // Databasen bruker snake_case, appen bruker camelCase.
 function tilAppFormat(rad) {
@@ -47,7 +47,7 @@ export default function JaktlagScreen({ navigation }) {
     setLaster(false);
   }
 
-  // KRAV: datahenting med useEffect nar skjermen apnes
+  // Datahenting med useEffect når skjermen åpnes
   useEffect(() => {
     hentMedlemmer();
   }, []);
@@ -67,11 +67,7 @@ export default function JaktlagScreen({ navigation }) {
   const antallUte = medlemmer.filter((m) => m.status !== 'Pause').length;
 
   if (laster) {
-    return (
-      <View style={[styles.container, styles.midtstilt]}>
-        <ActivityIndicator size="large" color={farger.aksent} />
-      </View>
-    );
+    return <Laster />;
   }
 
   return (
@@ -88,15 +84,12 @@ export default function JaktlagScreen({ navigation }) {
           style={({ pressed }) => [styles.leggTil, pressed && styles.leggTilTrykket]}
           onPress={() => navigation.navigate('NyttMedlem')}
         >
-          <Ionicons name="add" size={24} color={farger.flate} />
+          <Ionicons name="add" size={rom.l} color={farger.flate} />
         </Pressable>
       </View>
 
-      {feil ? (
-        <View style={styles.feilBoks}>
-          <Text style={styles.feilTekst}>{feil}</Text>
-        </View>
-      ) : null}
+      {/* DEL 6: feilmelding med mulighet til å prøve igjen */}
+      <FeilBoks melding={feil} onProvIgjen={hentMedlemmer} style={styles.feilBoks} />
 
       <FlatList
         data={medlemmer}
@@ -115,7 +108,10 @@ export default function JaktlagScreen({ navigation }) {
           />
         }
         ListEmptyComponent={
-          <Text style={styles.tom}>Ingen i laget er registrert ennå.</Text>
+          // Ved feil vises bare feilboksen, ikke «tom liste» i tillegg.
+          feil ? null : (
+            <TomTilstand ikon="people-outline" tekst="Ingen i laget er registrert ennå." />
+          )
         }
       />
     </View>
@@ -126,10 +122,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: farger.bakgrunn,
-  },
-  midtstilt: {
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -152,8 +144,8 @@ const styles = StyleSheet.create({
     marginTop: rom.xs,
   },
   leggTil: {
-    width: 44,
-    height: 44,
+    width: hoyde.ikonknapp,
+    height: hoyde.ikonknapp,
     borderRadius: radius.m,
     backgroundColor: farger.aksent,
     alignItems: 'center',
@@ -165,17 +157,5 @@ const styles = StyleSheet.create({
   feilBoks: {
     marginHorizontal: rom.m,
     marginBottom: rom.s,
-    padding: rom.m,
-    backgroundColor: '#F8E8E0',
-    borderRadius: radius.s,
-  },
-  feilTekst: {
-    ...tekst.smatekst,
-    color: farger.varsel,
-  },
-  tom: {
-    ...tekst.brodtekst,
-    color: farger.tekstSvak,
-    padding: rom.m,
   },
 });

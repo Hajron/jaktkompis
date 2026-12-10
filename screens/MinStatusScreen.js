@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert } from 'react-native';
+import Knapp from '../components/Knapp';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
-import { farger, rom, tekst, radius } from '../theme/theme';
+import { farger, rom, tekst, radius, hoyde } from '../theme/theme';
 
 // State. Tre uavhengige verdier som styrer skjermen.
 const statuser = ['På post', 'I bevegelse', 'Pause'];
@@ -92,12 +93,7 @@ export default function MinStatusScreen() {
         <Text style={styles.etikett}>Konto</Text>
         {epost ? <Text style={styles.epost}>{epost}</Text> : null}
 
-        <Pressable
-          style={({ pressed }) => [styles.loggUt, pressed && styles.loggUtTrykket]}
-          onPress={haandterLoggUt}
-        >
-          <Text style={styles.loggUtTekst}>Logg ut</Text>
-        </Pressable>
+        <Knapp tittel="Logg ut" variant="fare" onPress={haandterLoggUt} />
       </View>
     </ScrollView>
   );
@@ -122,18 +118,16 @@ const styles = StyleSheet.create({
     marginTop: rom.xs,
   },
   etikett: {
-    ...tekst.smatekst,
+    ...tekst.etikett,
     color: farger.tekstSvak,
     marginBottom: rom.s,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   knapperad: {
     flexDirection: 'row',
   },
   valg: {
     flex: 1,
-    paddingVertical: rom.s + 2,
+    paddingVertical: rom.s,
     marginRight: rom.s,
     alignItems: 'center',
     borderWidth: 1,
@@ -163,7 +157,7 @@ const styles = StyleSheet.create({
     padding: rom.m,
   },
   feltStort: {
-    height: 100,
+    height: hoyde.tekstfeltStort,
     textAlignVertical: 'top',
   },
   oppsummering: {
@@ -174,10 +168,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.m,
   },
   oppsummeringEtikett: {
-    ...tekst.smatekst,
+    ...tekst.etikett,
     color: farger.tekstSvak,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   oppsummeringTekst: {
     ...tekst.overskrift,
@@ -203,20 +195,5 @@ const styles = StyleSheet.create({
     ...tekst.brodtekst,
     color: farger.tekst,
     marginBottom: rom.m,
-  },
-  loggUt: {
-    paddingVertical: rom.m,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: farger.varsel,
-    borderRadius: radius.m,
-  },
-  loggUtTrykket: {
-    opacity: 0.7,
-  },
-  loggUtTekst: {
-    ...tekst.brodtekst,
-    fontWeight: '600',
-    color: farger.varsel,
   },
 });

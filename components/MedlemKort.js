@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { farger, rom, tekst, radius } from '../theme/theme';
+import { farger, rom, tekst } from '../theme/theme';
 
 // Props. Komponenten mottar data og en funksjon utenfra.
 export default function MedlemKort({ medlem, onTrykk }) {

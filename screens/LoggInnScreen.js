@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import {
-  View, Text, TextInput, Pressable, StyleSheet,
-  ActivityIndicator, KeyboardAvoidingView, Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { supabase } from '../lib/supabase';
-import { farger, rom, tekst, radius } from '../theme/theme';
+import Felt from '../components/Felt';
+import Knapp from '../components/Knapp';
+import FeilBoks from '../components/FeilBoks';
+import { farger, rom, tekst } from '../theme/theme';
 
 export default function LoggInnScreen() {
   const [epost, setEpost] = useState('');
@@ -13,7 +13,7 @@ export default function LoggInnScreen() {
   const [serverFeil, setServerFeil] = useState('');
   const [laster, setLaster] = useState(false);
 
-  // KRAV: validering av brukerinput for kallet sendes
+  // DEL 1/5: validering av brukerinput før kallet sendes
   function validerSkjema() {
     const nyeFeil = {};
 
@@ -70,59 +70,38 @@ export default function LoggInnScreen() {
     >
       <View style={styles.innhold}>
         <Text style={styles.tittel}>Jaktkompis</Text>
-        <Text style={styles.undertittel}>
-          Logg inn for å se jaktlaget ditt.
-        </Text>
+        <Text style={styles.undertittel}>Logg inn for å se jaktlaget ditt.</Text>
 
-        <Text style={styles.etikett}>E-post</Text>
-        <TextInput
-          style={[styles.felt, feil.epost && styles.feltFeil]}
+        <Felt
+          etikett="E-post"
           value={epost}
           onChangeText={setEpost}
+          feil={feil.epost}
           placeholder="navn@eksempel.no"
-          placeholderTextColor={farger.tekstSvak}
           autoCapitalize="none"
           keyboardType="email-address"
         />
-        {feil.epost ? <Text style={styles.feilTekst}>{feil.epost}</Text> : null}
 
-        <Text style={styles.etikett}>Passord</Text>
-        <TextInput
-          style={[styles.felt, feil.passord && styles.feltFeil]}
+        <Felt
+          etikett="Passord"
           value={passord}
           onChangeText={setPassord}
+          feil={feil.passord}
           placeholder="Minst 6 tegn"
-          placeholderTextColor={farger.tekstSvak}
           secureTextEntry
           autoCapitalize="none"
         />
-        {feil.passord ? <Text style={styles.feilTekst}>{feil.passord}</Text> : null}
 
-        {serverFeil ? (
-          <View style={styles.serverFeilBoks}>
-            <Text style={styles.serverFeilTekst}>{serverFeil}</Text>
-          </View>
-        ) : null}
+        <FeilBoks melding={serverFeil} style={styles.serverFeil} />
 
-        <Pressable
-          style={({ pressed }) => [styles.knapp, pressed && styles.knappTrykket]}
-          onPress={loggInn}
-          disabled={laster}
-        >
-          {laster ? (
-            <ActivityIndicator color={farger.flate} />
-          ) : (
-            <Text style={styles.knappTekst}>Logg inn</Text>
-          )}
-        </Pressable>
-
-        <Pressable
-          style={({ pressed }) => [styles.knappSekundar, pressed && styles.knappTrykket]}
+        <Knapp tittel="Logg inn" onPress={loggInn} laster={laster} style={styles.hovedknapp} />
+        <Knapp
+          tittel="Registrer ny bruker"
+          variant="sekundar"
           onPress={registrer}
           disabled={laster}
-        >
-          <Text style={styles.knappSekundarTekst}>Registrer ny bruker</Text>
-        </Pressable>
+          style={styles.sekundarknapp}
+        />
       </View>
     </KeyboardAvoidingView>
   );
@@ -145,68 +124,15 @@ const styles = StyleSheet.create({
     ...tekst.brodtekst,
     color: farger.tekstSvak,
     marginTop: rom.xs,
-    marginBottom: rom.l,
-  },
-  etikett: {
-    ...tekst.smatekst,
-    color: farger.tekstSvak,
     marginBottom: rom.s,
+  },
+  serverFeil: {
     marginTop: rom.m,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
-  felt: {
-    ...tekst.brodtekst,
-    color: farger.tekst,
-    backgroundColor: farger.flate,
-    borderWidth: 1,
-    borderColor: farger.linje,
-    borderRadius: radius.s,
-    padding: rom.m,
-  },
-  feltFeil: {
-    borderColor: farger.varsel,
-  },
-  feilTekst: {
-    ...tekst.smatekst,
-    color: farger.varsel,
-    marginTop: rom.xs,
-  },
-  serverFeilBoks: {
-    marginTop: rom.m,
-    padding: rom.m,
-    backgroundColor: '#F8E8E0',
-    borderRadius: radius.s,
-  },
-  serverFeilTekst: {
-    ...tekst.smatekst,
-    color: farger.varsel,
-  },
-  knapp: {
+  hovedknapp: {
     marginTop: rom.l,
-    paddingVertical: rom.m,
-    alignItems: 'center',
-    backgroundColor: farger.aksent,
-    borderRadius: radius.m,
-    minHeight: 50,
-    justifyContent: 'center',
   },
-  knappTrykket: {
-    opacity: 0.7,
-  },
-  knappTekst: {
-    ...tekst.brodtekst,
-    fontWeight: '600',
-    color: farger.flate,
-  },
-  knappSekundar: {
+  sekundarknapp: {
     marginTop: rom.s,
-    paddingVertical: rom.m,
-    alignItems: 'center',
-  },
-  knappSekundarTekst: {
-    ...tekst.brodtekst,
-    color: farger.aksent,
-    fontWeight: '600',
   },
 });

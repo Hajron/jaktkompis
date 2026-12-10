@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import {
-  View, Text, TextInput, Pressable, StyleSheet,
-  ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform,
+  View, Text, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { supabase } from '../lib/supabase';
+import Felt from '../components/Felt';
+import Knapp from '../components/Knapp';
+import FeilBoks from '../components/FeilBoks';
 import { farger, rom, tekst, radius } from '../theme/theme';
 
 const jaktformer = ['Post', 'Stykkjakt'];
@@ -18,7 +20,7 @@ export default function NyttMedlemScreen({ navigation }) {
   const [serverFeil, setServerFeil] = useState('');
   const [lagrer, setLagrer] = useState(false);
 
-  // KRAV: validering av brukerinput
+  // DEL 5: validering av brukerinput
   function validerSkjema() {
     const nyeFeil = {};
 
@@ -44,7 +46,7 @@ export default function NyttMedlemScreen({ navigation }) {
     return Object.keys(nyeFeil).length === 0;
   }
 
-  // KRAV: CRUD - oppretter ny rad i Supabase
+  // DEL 2: oppretter ny rad i Supabase
   async function lagre() {
     if (!validerSkjema()) return;
 
@@ -78,25 +80,21 @@ export default function NyttMedlemScreen({ navigation }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.innhold}>
-        <Text style={styles.etikett}>Navn</Text>
-        <TextInput
-          style={[styles.felt, feil.navn && styles.feltFeil]}
+        <Felt
+          etikett="Navn"
           value={navn}
           onChangeText={setNavn}
+          feil={feil.navn}
           placeholder="Ola Nordmann"
-          placeholderTextColor={farger.tekstSvak}
         />
-        {feil.navn ? <Text style={styles.feilTekst}>{feil.navn}</Text> : null}
 
-        <Text style={styles.etikett}>Rolle</Text>
-        <TextInput
-          style={[styles.felt, feil.rolle && styles.feltFeil]}
+        <Felt
+          etikett="Rolle"
           value={rolle}
           onChangeText={setRolle}
+          feil={feil.rolle}
           placeholder="Poststående, hundefører, los"
-          placeholderTextColor={farger.tekstSvak}
         />
-        {feil.rolle ? <Text style={styles.feilTekst}>{feil.rolle}</Text> : null}
 
         <Text style={styles.etikett}>Jaktform</Text>
         <View style={styles.knapperad}>
@@ -106,53 +104,38 @@ export default function NyttMedlemScreen({ navigation }) {
               style={[styles.valg, jaktform === j && styles.valgAktiv]}
               onPress={() => setJaktform(j)}
             >
-              <Text
-                style={[styles.valgTekst, jaktform === j && styles.valgTekstAktiv]}
-              >
+              <Text style={[styles.valgTekst, jaktform === j && styles.valgTekstAktiv]}>
                 {j}
               </Text>
             </Pressable>
           ))}
         </View>
 
-        <Text style={styles.etikett}>Område</Text>
-        <TextInput
-          style={[styles.felt, feil.omrade && styles.feltFeil]}
+        <Felt
+          etikett="Område"
           value={omrade}
           onChangeText={setOmrade}
+          feil={feil.omrade}
           placeholder="Storhaugen"
-          placeholderTextColor={farger.tekstSvak}
         />
-        {feil.omrade ? <Text style={styles.feilTekst}>{feil.omrade}</Text> : null}
 
-        <Text style={styles.etikett}>Telefon (valgfritt)</Text>
-        <TextInput
-          style={[styles.felt, feil.telefon && styles.feltFeil]}
+        <Felt
+          etikett="Telefon (valgfritt)"
           value={telefon}
           onChangeText={setTelefon}
+          feil={feil.telefon}
           placeholder="900 12 345"
-          placeholderTextColor={farger.tekstSvak}
           keyboardType="phone-pad"
         />
-        {feil.telefon ? <Text style={styles.feilTekst}>{feil.telefon}</Text> : null}
 
-        {serverFeil ? (
-          <View style={styles.serverFeilBoks}>
-            <Text style={styles.serverFeilTekst}>{serverFeil}</Text>
-          </View>
-        ) : null}
+        <FeilBoks melding={serverFeil} style={styles.serverFeil} />
 
-        <Pressable
-          style={({ pressed }) => [styles.knapp, pressed && styles.knappTrykket]}
+        <Knapp
+          tittel="Legg til i jaktlaget"
           onPress={lagre}
-          disabled={lagrer}
-        >
-          {lagrer ? (
-            <ActivityIndicator color={farger.flate} />
-          ) : (
-            <Text style={styles.knappTekst}>Legg til i jaktlaget</Text>
-          )}
-        </Pressable>
+          laster={lagrer}
+          style={styles.knapp}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -168,36 +151,17 @@ const styles = StyleSheet.create({
     paddingBottom: rom.xl,
   },
   etikett: {
-    ...tekst.smatekst,
+    ...tekst.etikett,
     color: farger.tekstSvak,
-    marginBottom: rom.s,
     marginTop: rom.m,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  felt: {
-    ...tekst.brodtekst,
-    color: farger.tekst,
-    backgroundColor: farger.flate,
-    borderWidth: 1,
-    borderColor: farger.linje,
-    borderRadius: radius.s,
-    padding: rom.m,
-  },
-  feltFeil: {
-    borderColor: farger.varsel,
-  },
-  feilTekst: {
-    ...tekst.smatekst,
-    color: farger.varsel,
-    marginTop: rom.xs,
+    marginBottom: rom.s,
   },
   knapperad: {
     flexDirection: 'row',
   },
   valg: {
     flex: 1,
-    paddingVertical: rom.s + 2,
+    paddingVertical: rom.s,
     marginRight: rom.s,
     alignItems: 'center',
     borderWidth: 1,
@@ -217,31 +181,10 @@ const styles = StyleSheet.create({
     color: farger.flate,
     fontWeight: '600',
   },
-  serverFeilBoks: {
+  serverFeil: {
     marginTop: rom.m,
-    padding: rom.m,
-    backgroundColor: '#F8E8E0',
-    borderRadius: radius.s,
-  },
-  serverFeilTekst: {
-    ...tekst.smatekst,
-    color: farger.varsel,
   },
   knapp: {
     marginTop: rom.l,
-    paddingVertical: rom.m,
-    alignItems: 'center',
-    backgroundColor: farger.aksent,
-    borderRadius: radius.m,
-    minHeight: 50,
-    justifyContent: 'center',
-  },
-  knappTrykket: {
-    opacity: 0.7,
-  },
-  knappTekst: {
-    ...tekst.brodtekst,
-    fontWeight: '600',
-    color: farger.flate,
   },
 });

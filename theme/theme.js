@@ -1,4 +1,5 @@
-// Samlet design: farger, avstander og typografi.
+// Samlet design: farger, avstander, størrelser og typografi.
+// Ingen tall eller fargekoder skrives direkte i StyleSheet – alt hentes herfra.
 
 export const farger = {
   bakgrunn: '#FAF9F6',
@@ -9,8 +10,10 @@ export const farger = {
   aksent: '#4A5D3A',
   aksentSvak: '#EEF1EA',
   varsel: '#B4552D',
+  varselSvak: '#F8E8E0',
 };
 
+// Avstandsskala i multipler av 4.
 export const rom = {
   xs: 4,
   s: 8,
@@ -19,11 +22,25 @@ export const rom = {
   xl: 32,
 };
 
+// Faste høyder for trykkbare elementer (minst 44 punkter for fingre).
+export const hoyde = {
+  ikonknapp: 44,
+  knapp: 50,
+  tekstfeltStort: 100,
+};
+
 export const tekst = {
   tittel: { fontSize: 28, fontWeight: '700' },
   overskrift: { fontSize: 18, fontWeight: '600' },
   brodtekst: { fontSize: 15, fontWeight: '400' },
   smatekst: { fontSize: 13, fontWeight: '400' },
+  etikett: {
+    fontSize: 13,
+    fontWeight: '400',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  fane: { fontSize: 12, fontWeight: '600' },
 };
 
 export const radius = {

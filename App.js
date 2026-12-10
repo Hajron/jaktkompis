@@ -1,11 +1,11 @@
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { farger } from './theme/theme';
+import Laster from './components/Laster';
+import { farger, rom, tekst } from './theme/theme';
 
 import JaktlagScreen from './screens/JaktlagScreen';
 import DetaljScreen from './screens/DetaljScreen';
@@ -55,11 +55,7 @@ function Rot() {
   const { session, laster } = useAuth();
 
   if (laster) {
-    return (
-      <View style={styles.laster}>
-        <ActivityIndicator size="large" color={farger.aksent} />
-      </View>
-    );
+    return <Laster />;
   }
 
   if (!session) {
@@ -74,14 +70,11 @@ function Rot() {
           headerShown: false,
           tabBarActiveTintColor: farger.aksent,
           tabBarInactiveTintColor: farger.tekstSvak,
-          tabBarLabelStyle: {
-            fontSize: 12,
-            fontWeight: '600',
-          },
+          tabBarLabelStyle: tekst.fane,
           tabBarStyle: {
             backgroundColor: farger.flate,
             borderTopColor: farger.linje,
-            paddingTop: 6,
+            paddingTop: rom.xs,
           },
         }}
       >
@@ -109,12 +102,3 @@ function Rot() {
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  laster: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: farger.bakgrunn,
-  },
-});
