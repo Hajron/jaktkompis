@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
 import { farger, rom, tekst, radius } from '../theme/theme';
 
 // State. Tre uavhengige verdier som styrer skjermen.
@@ -12,17 +12,16 @@ export default function MinStatusScreen() {
   const [status, setStatus] = useState('På post');
   const [omrade, setOmrade] = useState('');
   const [notat, setNotat] = useState('');
-  const [epost, setEpost] = useState('');
+  // Brukeren og loggUt hentes fra AuthContext i stedet for egne kall til Supabase.
+  const { bruker, loggUt } = useAuth();
+  const epost = bruker?.email ?? '';
 
-  // Henter den innloggede brukeren nar skjermen apnes
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setEpost(user?.email ?? '');
-    });
-  }, []);
-
-  async function loggUt() {
-    await supabase.auth.signOut();
+  async function haandterLoggUt() {
+    try {
+      await loggUt();
+    } catch (feil) {
+      Alert.alert('Noe gikk galt', feil.message);
+    }
   }
 
   return (
@@ -95,7 +94,7 @@ export default function MinStatusScreen() {
 
         <Pressable
           style={({ pressed }) => [styles.loggUt, pressed && styles.loggUtTrykket]}
-          onPress={loggUt}
+          onPress={haandterLoggUt}
         >
           <Text style={styles.loggUtTekst}>Logg ut</Text>
         </Pressable>

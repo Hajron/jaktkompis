@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
-import { supabase } from './lib/supabase';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { farger } from './theme/theme';
 
 import JaktlagScreen from './screens/JaktlagScreen';
@@ -41,25 +40,19 @@ function JaktlagStack() {
   );
 }
 
+// App legger AuthProvider rundt alt. Selve valget av skjerm skjer i Rot,
+// fordi useAuth() bare virker i komponenter som ligger INNI provideren.
 export default function App() {
-  const [session, setSession] = useState(null);
-  const [laster, setLaster] = useState(true);
+  return (
+    <AuthProvider>
+      <Rot />
+    </AuthProvider>
+  );
+}
 
-  // KRAV: autentisering. Henter lagret okt og lytter pa endringer.
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setLaster(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nySession) => {
-      setSession(nySession);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
+function Rot() {
+  // DEL 1: innloggede og ikke-innloggede brukere skilles her.
+  const { session, laster } = useAuth();
 
   if (laster) {
     return (
