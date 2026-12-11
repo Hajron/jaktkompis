@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { supabase } from '../lib/supabase';
+import { tilNorskFeil } from '../lib/feilmeldinger';
 import Felt from '../components/Felt';
 import Knapp from '../components/Knapp';
 import FeilBoks from '../components/FeilBoks';
@@ -11,6 +12,7 @@ export default function LoggInnScreen() {
   const [passord, setPassord] = useState('');
   const [feil, setFeil] = useState({});
   const [serverFeil, setServerFeil] = useState('');
+  const [info, setInfo] = useState('');
   const [laster, setLaster] = useState(false);
 
   // DEL 1/5: validering av brukerinput før kallet sendes
@@ -38,13 +40,15 @@ export default function LoggInnScreen() {
 
     setLaster(true);
     setServerFeil('');
+    setInfo('');
 
     const { error } = await supabase.auth.signInWithPassword({
       email: epost.trim(),
       password: passord,
     });
 
-    if (error) setServerFeil(error.message);
+    // Ved suksess trenger vi ikke gjøre noe: AuthContext får beskjed og App bytter skjerm.
+    if (error) setServerFeil(tilNorskFeil(error));
     setLaster(false);
   }
 
@@ -53,13 +57,19 @@ export default function LoggInnScreen() {
 
     setLaster(true);
     setServerFeil('');
+    setInfo('');
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: epost.trim(),
       password: passord,
     });
 
-    if (error) setServerFeil(error.message);
+    if (error) {
+      setServerFeil(tilNorskFeil(error));
+    } else if (!data.session) {
+      // Er «Confirm email» slått på, får vi ingen økt før e-posten er bekreftet.
+      setInfo('Brukeren er opprettet. Sjekk e-posten din for å bekrefte kontoen.');
+    }
     setLaster(false);
   }
 
@@ -93,6 +103,7 @@ export default function LoggInnScreen() {
         />
 
         <FeilBoks melding={serverFeil} style={styles.serverFeil} />
+        {info ? <Text style={styles.info}>{info}</Text> : null}
 
         <Knapp tittel="Logg inn" onPress={loggInn} laster={laster} style={styles.hovedknapp} />
         <Knapp
@@ -127,6 +138,13 @@ const styles = StyleSheet.create({
     marginBottom: rom.s,
   },
   serverFeil: {
+    marginTop: rom.m,
+  },
+  info: {
+    ...tekst.smatekst,
+    color: farger.aksent,
+    backgroundColor: farger.aksentSvak,
+    padding: rom.m,
     marginTop: rom.m,
   },
   hovedknapp: {

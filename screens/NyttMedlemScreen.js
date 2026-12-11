@@ -3,6 +3,7 @@ import {
   View, Text, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { supabase } from '../lib/supabase';
+import { tilNorskFeil } from '../lib/feilmeldinger';
 import Felt from '../components/Felt';
 import Knapp from '../components/Knapp';
 import FeilBoks from '../components/FeilBoks';
@@ -68,7 +69,7 @@ export default function NyttMedlemScreen({ navigation }) {
     setLagrer(false);
 
     if (error) {
-      setServerFeil(error.message);
+      setServerFeil(tilNorskFeil(error, 'Kunne ikke lagre medlemmet. Prøv igjen.'));
     } else {
       navigation.goBack();
     }
