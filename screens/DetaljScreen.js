@@ -1,16 +1,7 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import InfoRad from '../components/InfoRad';
 import { farger, rom, tekst, radius } from '../theme/theme';
-
-// Props. Samme prinsipp som MedlemKort.
-function InfoRad({ etikett, verdi }) {
-  return (
-    <View style={styles.rad}>
-      <Text style={styles.etikett}>{etikett}</Text>
-      <Text style={styles.verdi}>{verdi}</Text>
-    </View>
-  );
-}
 
 export default function DetaljScreen({ route }) {
     // Leser medlemmet som ble sendt med i navigasjonen.
@@ -87,23 +78,6 @@ const styles = StyleSheet.create({
     borderColor: farger.linje,
     borderRadius: radius.m,
     paddingHorizontal: rom.m,
-  },
-  rad: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: rom.m,
-    borderBottomWidth: 1,
-    borderBottomColor: farger.linje,
-  },
-  etikett: {
-    ...tekst.brodtekst,
-    color: farger.tekstSvak,
-  },
-  verdi: {
-    ...tekst.brodtekst,
-    color: farger.tekst,
-    fontWeight: '600',
   },
   knapp: {
     margin: rom.m,

@@ -1,0 +1,142 @@
+import { useCallback, useState } from 'react';
+import { View, Text, FlatList, StyleSheet, Pressable, RefreshControl } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { hentLogg } from '../lib/logg';
+import LoggKort from '../components/LoggKort';
+import Laster from '../components/Laster';
+import FeilBoks from '../components/FeilBoks';
+import TomTilstand from '../components/TomTilstand';
+import { farger, rom, tekst, radius, hoyde } from '../theme/theme';
+
+// DEL 2: Read – liste over brukerens logginnlegg.
+export default function LoggScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const [innlegg, setInnlegg] = useState([]);
+  const [laster, setLaster] = useState(true);
+  const [oppdaterer, setOppdaterer] = useState(false);
+  const [feil, setFeil] = useState('');
+
+  const hentInnlegg = useCallback(async () => {
+    setFeil('');
+    try {
+      setInnlegg(await hentLogg());
+    } catch (e) {
+      // DEL 6: feilen vises i FeilBoks, appen krasjer ikke
+      setFeil(e.message);
+    } finally {
+      setLaster(false);
+    }
+  }, []);
+
+  // useFocusEffect kjører både første gang skjermen vises og hver gang man
+  // kommer tilbake til den – f.eks. etter å ha lagret eller slettet et innlegg.
+  useFocusEffect(
+    useCallback(() => {
+      hentInnlegg();
+    }, [hentInnlegg])
+  );
+
+  async function dragForAOppdatere() {
+    setOppdaterer(true);
+    await hentInnlegg();
+    setOppdaterer(false);
+  }
+
+  if (laster) {
+    return <Laster />;
+  }
+
+  return (
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <View style={styles.headerTekst}>
+          <Text style={styles.tittel}>Jaktlogg</Text>
+          <Text style={styles.undertittel}>
+            {innlegg.length === 1 ? '1 innlegg' : `${innlegg.length} innlegg`}
+          </Text>
+        </View>
+
+        <Pressable
+          style={({ pressed }) => [styles.leggTil, pressed && styles.leggTilTrykket]}
+          onPress={() => navigation.navigate('LoggSkjema')}
+          accessibilityLabel="Nytt logginnlegg"
+        >
+          <Ionicons name="add" size={rom.l} color={farger.flate} />
+        </Pressable>
+      </View>
+
+      <FeilBoks melding={feil} onProvIgjen={hentInnlegg} style={styles.feilBoks} />
+
+      <FlatList
+        data={innlegg}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <LoggKort
+            innlegg={item}
+            onTrykk={() => navigation.navigate('LoggDetalj', { id: item.id })}
+          />
+        )}
+        refreshControl={
+          <RefreshControl
+            refreshing={oppdaterer}
+            onRefresh={dragForAOppdatere}
+            tintColor={farger.aksent}
+          />
+        }
+        ListEmptyComponent={
+          // DEL 6: egen tilstand når det ikke finnes data
+          feil ? null : (
+            <TomTilstand
+              ikon="book-outline"
+              tekst="Ingen innlegg ennå. Trykk + for å skrive ditt første."
+            />
+          )
+        }
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: farger.bakgrunn,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: rom.m,
+    paddingTop: rom.l,
+    paddingBottom: rom.m,
+  },
+  headerTekst: {
+    flex: 1,
+  },
+  tittel: {
+    ...tekst.tittel,
+    color: farger.tekst,
+  },
+  undertittel: {
+    ...tekst.brodtekst,
+    color: farger.tekstSvak,
+    marginTop: rom.xs,
+  },
+  leggTil: {
+    width: hoyde.ikonknapp,
+    height: hoyde.ikonknapp,
+    borderRadius: radius.m,
+    backgroundColor: farger.aksent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  leggTilTrykket: {
+    opacity: 0.7,
+  },
+  feilBoks: {
+    marginHorizontal: rom.m,
+    marginBottom: rom.s,
+  },
+});

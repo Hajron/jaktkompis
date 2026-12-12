@@ -6,6 +6,9 @@ import JaktlagScreen from '../screens/JaktlagScreen';
 import DetaljScreen from '../screens/DetaljScreen';
 import NyttMedlemScreen from '../screens/NyttMedlemScreen';
 import MinStatusScreen from '../screens/MinStatusScreen';
+import LoggScreen from '../screens/LoggScreen';
+import LoggDetaljScreen from '../screens/LoggDetaljScreen';
+import LoggSkjemaScreen from '../screens/LoggSkjemaScreen';
 import { farger, rom, tekst } from '../theme/theme';
 
 const Stack = createNativeStackNavigator();
@@ -34,6 +37,32 @@ function JaktlagStack() {
   );
 }
 
+// Jaktloggen: liste → detalj → skjema (nytt eller rediger).
+function LoggStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name="Logg"
+        component={LoggScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="LoggDetalj"
+        component={LoggDetaljScreen}
+        options={{ title: 'Logginnlegg' }}
+      />
+      <Stack.Screen
+        name="LoggSkjema"
+        component={LoggSkjemaScreen}
+        // Tittelen avhenger av om skjemaet får en id (redigering) eller ikke.
+        options={({ route }) => ({
+          title: route.params?.id ? 'Rediger innlegg' : 'Nytt innlegg',
+        })}
+      />
+    </Stack.Navigator>
+  );
+}
+
 // DEL 4: Tabs = bunnmeny. Vises bare for innloggede brukere (se App.js).
 export default function InnloggetNavigator() {
   return (
@@ -57,6 +86,16 @@ export default function InnloggetNavigator() {
           title: 'Jaktlaget',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="LoggFane"
+        component={LoggStack}
+        options={{
+          title: 'Logg',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="book" size={size} color={color} />
           ),
         }}
       />
