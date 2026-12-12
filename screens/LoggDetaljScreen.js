@@ -5,6 +5,7 @@ import { hentLoggInnlegg, slettLogg } from '../lib/logg';
 import { formatDatoTid, formatPosisjon } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import InfoRad from '../components/InfoRad';
+import VaerKort from '../components/VaerKort';
 import Knapp from '../components/Knapp';
 import Laster from '../components/Laster';
 import FeilBoks from '../components/FeilBoks';
@@ -97,6 +98,13 @@ export default function LoggDetaljScreen({ route, navigation }) {
         />
       </View>
 
+      {innlegg.vaer ? (
+        <View style={styles.vaerSeksjon}>
+          <Text style={styles.etikett}>Været da innlegget ble lagret</Text>
+          <VaerKort vaer={innlegg.vaer} />
+        </View>
+      ) : null}
+
       {innlegg.notat ? (
         <View style={styles.notatBoks}>
           <Text style={styles.etikett}>Notat</Text>
@@ -162,6 +170,9 @@ const styles = StyleSheet.create({
     borderColor: farger.linje,
     borderRadius: radius.m,
     paddingHorizontal: rom.m,
+  },
+  vaerSeksjon: {
+    marginTop: rom.m,
   },
   notatBoks: {
     marginTop: rom.m,

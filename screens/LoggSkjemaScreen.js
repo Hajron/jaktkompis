@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
-  View, Text, Switch, StyleSheet, ScrollView, KeyboardAvoidingView, Platform,
+  View, Text, Switch, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { hentLoggInnlegg, opprettLogg, oppdaterLogg } from '../lib/logg';
+import { hentMinPosisjon } from '../lib/posisjon';
+import { hentVaer, lagVaerOyeblikk } from '../lib/vaer';
+import { formatPosisjon } from '../lib/format';
+import VaerKort from '../components/VaerKort';
 import Felt from '../components/Felt';
 import Knapp from '../components/Knapp';
 import FeilBoks from '../components/FeilBoks';
@@ -24,6 +28,13 @@ export default function LoggSkjemaScreen({ route, navigation }) {
   const [felt, setFelt] = useState(false);
   const [antall, setAntall] = useState(''); // tekst i feltet, gjøres om til tall ved lagring
   const [notat, setNotat] = useState('');
+
+  // DEL 3: valgfri posisjon (GPS) og vær (MET) på innlegget
+  const [posisjon, setPosisjon] = useState(null); // { lat, lng } eller null
+  const [vaer, setVaer] = useState(null); // øyeblikksbilde eller null
+  const [henterPosisjon, setHenterPosisjon] = useState(false);
+  const [henterVaer, setHenterVaer] = useState(false);
+  const [tilleggsFeil, setTilleggsFeil] = useState('');
 
   // Ved redigering tas det opprinnelige innlegget vare på, så felt skjemaet
   // ikke viser (tidspunkt, posisjon, vær) ikke blir overskrevet med null.
@@ -47,6 +58,8 @@ export default function LoggSkjemaScreen({ route, navigation }) {
         setFelt(innlegg.felt);
         setAntall(innlegg.antall != null ? String(innlegg.antall) : '');
         setNotat(innlegg.notat ?? '');
+        setPosisjon(innlegg.lat != null ? { lat: innlegg.lat, lng: innlegg.lng } : null);
+        setVaer(innlegg.vaer);
       } catch (e) {
         setServerFeil(e.message);
       } finally {
@@ -87,6 +100,39 @@ export default function LoggSkjemaScreen({ route, navigation }) {
     return Object.keys(nyeFeil).length === 0;
   }
 
+  async function brukMinPosisjon() {
+    setHenterPosisjon(true);
+    setTilleggsFeil('');
+    try {
+      const pos = await hentMinPosisjon();
+      setPosisjon({ lat: pos.lat, lng: pos.lng });
+    } catch (e) {
+      setTilleggsFeil(e.message);
+    } finally {
+      setHenterPosisjon(false);
+    }
+  }
+
+  // Været trenger en posisjon. Er ingen valgt ennå, hentes GPS-posisjonen først.
+  async function leggTilVaer() {
+    setHenterVaer(true);
+    setTilleggsFeil('');
+    try {
+      let pos = posisjon;
+      if (!pos) {
+        const gps = await hentMinPosisjon();
+        pos = { lat: gps.lat, lng: gps.lng };
+        setPosisjon(pos);
+      }
+      const { naa } = await hentVaer(pos.lat, pos.lng);
+      setVaer(lagVaerOyeblikk(naa));
+    } catch (e) {
+      setTilleggsFeil(e.message);
+    } finally {
+      setHenterVaer(false);
+    }
+  }
+
   async function lagre() {
     if (!validerSkjema()) return;
 
@@ -100,6 +146,9 @@ export default function LoggSkjemaScreen({ route, navigation }) {
       felt,
       antall: antall.trim() ? Number(antall.trim()) : null,
       notat: notat.trim(),
+      lat: posisjon?.lat ?? null,
+      lng: posisjon?.lng ?? null,
+      vaer,
     };
 
     try {
@@ -176,6 +225,44 @@ export default function LoggSkjemaScreen({ route, navigation }) {
           {notat.length}/{MAKS_NOTAT}
         </Text>
 
+        <Text style={styles.seksjonEtikett}>Posisjon og vær (valgfritt)</Text>
+
+        {posisjon ? (
+          <View style={styles.valgtRad}>
+            <Text style={styles.valgtTekst}>{formatPosisjon(posisjon.lat, posisjon.lng)}</Text>
+            <Pressable onPress={() => setPosisjon(null)} hitSlop={rom.s}>
+              <Text style={styles.fjern}>Fjern</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Knapp
+            tittel="Bruk min posisjon"
+            variant="omriss"
+            onPress={brukMinPosisjon}
+            laster={henterPosisjon}
+            style={styles.tilleggKnapp}
+          />
+        )}
+
+        {vaer ? (
+          <View>
+            <VaerKort vaer={vaer} style={styles.vaerKort} />
+            <Pressable onPress={() => setVaer(null)} hitSlop={rom.s} style={styles.fjernVaer}>
+              <Text style={styles.fjern}>Fjern været</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Knapp
+            tittel="Legg til været nå"
+            variant="omriss"
+            onPress={leggTilVaer}
+            laster={henterVaer}
+            style={styles.tilleggKnapp}
+          />
+        )}
+
+        <FeilBoks melding={tilleggsFeil} style={styles.serverFeil} />
+
         <FeilBoks melding={serverFeil} style={styles.serverFeil} />
 
         <Knapp
@@ -225,6 +312,40 @@ const styles = StyleSheet.create({
     ...tekst.smatekst,
     color: farger.tekstSvak,
     textAlign: 'right',
+    marginTop: rom.xs,
+  },
+  seksjonEtikett: {
+    ...tekst.etikett,
+    color: farger.tekstSvak,
+    marginTop: rom.l,
+  },
+  tilleggKnapp: {
+    marginTop: rom.s,
+  },
+  valgtRad: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: rom.s,
+    padding: rom.m,
+    backgroundColor: farger.aksentSvak,
+    borderRadius: radius.s,
+  },
+  valgtTekst: {
+    ...tekst.brodtekst,
+    color: farger.aksent,
+    fontWeight: '600',
+  },
+  fjern: {
+    ...tekst.smatekst,
+    color: farger.varsel,
+    fontWeight: '600',
+  },
+  vaerKort: {
+    marginTop: rom.s,
+  },
+  fjernVaer: {
+    alignSelf: 'flex-end',
     marginTop: rom.xs,
   },
   serverFeil: {

@@ -9,6 +9,7 @@ import MinStatusScreen from '../screens/MinStatusScreen';
 import LoggScreen from '../screens/LoggScreen';
 import LoggDetaljScreen from '../screens/LoggDetaljScreen';
 import LoggSkjemaScreen from '../screens/LoggSkjemaScreen';
+import VaerScreen from '../screens/VaerScreen';
 import { farger, rom, tekst } from '../theme/theme';
 
 const Stack = createNativeStackNavigator();
@@ -96,6 +97,16 @@ export default function InnloggetNavigator() {
           title: 'Logg',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="book" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Vaer"
+        component={VaerScreen}
+        options={{
+          title: 'Vær',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="partly-sunny" size={size} color={color} />
           ),
         }}
       />
